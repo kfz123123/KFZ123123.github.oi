@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>救护系统 - 便民服务应急平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #E53935;
+            --secondary-color: #1E88E5;
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+            --white: #fff;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Source Han Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        nav {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #c62828 100%);
+            color: white;
+            padding: 1rem 5%;
+            box-shadow: var(--shadow);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+        
+        .hero {
+            margin-top: 70px;
+            background: linear-gradient(135deg, #ffcdd2 0%, #ef9a9a 100%);
+            padding: 4rem 5%;
+            text-align: center;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #c62828;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #5d4037;
+        }
+        
+        .emergency-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #b71c1c 100%);
+            color: white;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(229, 57, 53, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .emergency-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 57, 53, 0.5);
+        }
+
+        .location-section {
+            padding: 4rem 5%;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .location-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .location-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .map-placeholder {
+            position: relative;
+            min-height: 400px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .map-content {
+            text-align: center;
+        }
+
+        .map-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .map-text {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .location-btn {
+            background: white;
+            color: #1E88E5;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .location-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        .map-legend {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            display: flex;
+            gap: 1.5rem;
+            background: rgba(255,255,255,0.9);
+            padding: 0.8rem 1.2rem;
+            border-radius: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .nearby-list {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nearby-list h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .nearby-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            transition: background 0.3s;
+        }
+
+        .nearby-item:hover {
+            background: #e9ecef;
+        }
+
+        .facility-icon {
+            font-size: 1.8rem;
+        }
+
+        .facility-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .facility-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .facility-distance {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.2rem;
+        }
+
+        .navigate-btn {
+            background: #1E88E5;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .navigate-btn:hover {
+            background: #1565C0;
+        }
+
+        .map-coords {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .map-error {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #ffcdd2;
+        }
+
+        @media (max-width: 900px) {
+            .location-content {
+                grid-template-columns: 1fr;
+            }
+            .map-placeholder {
+                min-height: 250px;
+            }
+        }
+        
+        .features {
+            padding: 4rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        .feature-card p {
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        .learning-section {
+            padding: 4rem 5%;
+            background: white;
+        }
+        
+        .learning-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .learning-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+        
+        .course-card {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .course-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .course-card h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .course-card .category {
+            display: inline-block;
+            background: rgba(229, 57, 53, 0.1);
+            color: var(--primary-color);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .course-card p {
+            color: #666;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #c62828 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-body {
+            padding: 2rem;
+        }
+        
+        .modal-body h3 {
+            color: #333;
+            margin: 1.5rem 0 1rem;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        
+        .modal-body p {
+            color: #555;
+            line-height: 1.9;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-body ul {
+            padding-left: 1.5rem;
+            color: #555;
+        }
+        
+        .modal-body li {
+            margin-bottom: 0.8rem;
+        }
+
+        .media-slot {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .media-placeholder {
+            border: 2px dashed #e53935;
+            border-radius: 8px;
+            padding: 2rem 1rem;
+            text-align: center;
+            background: #fff5f5;
+            color: #999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            transition: all 0.3s;
+        }
+
+        .media-placeholder:hover {
+            background: #ffebee;
+            border-color: #c62828;
+            color: #c62828;
+        }
+
+        .media-placeholder.video-slot {
+            border-color: #1E88E5;
+            background: #f5f9ff;
+        }
+
+        .media-placeholder.video-slot:hover {
+            border-color: #1565C0;
+            background: #e3f2fd;
+            color: #1565C0;
+        }
+
+        .media-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .media-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 600px) {
+            .media-slot {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .community-section {
+            padding: 4rem 5%;
+            background: #fafafa;
+        }
+        
+        .community-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .post-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1E88E5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .post-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .post-author {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .post-time {
+            font-size: 0.8rem;
+            color: #999;
+        }
+        
+        .post-content {
+            color: #555;
+            line-height: 1.8;
+        }
+        
+        .post-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .post-tag {
+            background: rgba(30, 136, 229, 0.1);
+            color: #1E88E5;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        footer p {
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .emergency-btn {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <span>🚑</span>
+                <span>救护系统</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">首页</a></li>
+                <li><a href="#location">附近资源</a></li>
+                <li><a href="#learning">学习平台</a></li>
+                <li><a href="#community">知识交流</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>便民服务应急平台</h1>
+            <p>掌握急救知识，守护生命安全。学习日常急救方法，了解心脏病发作特征，为自己和家人的健康保驾护航。</p>
+            <button class="emergency-btn" onclick="alert('紧急呼叫功能正在开发中，请拨打120')">
+                <span>🆘</span>
+                <span>紧急求助</span>
+            </button>
+        </div>
+    </section>
+
+    <section id="location" class="location-section">
+        <div class="location-container">
+            <h2 class="section-title">📍 附近急救资源</h2>
+            <div class="location-content">
+                <div class="map-placeholder" id="mapContainer">
+                    <div class="map-content">
+                        <div class="map-icon">🗺️</div>
+                        <div class="map-text">地图加载中...</div>
+                        <button class="location-btn" onclick="getCurrentLocation()">获取当前位置</button>
+                    </div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <span>🏥</span>
+                            <span>医院</span>
+                        </div>
+                        <div class="legend-item">
+                            <span>🏪</span>
+                            <span>诊所</span>
+                        </div>
+                        <div class="legend-item">
+                            <span>📍</span>
+                            <span>当前位置</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="nearby-list">
+                    <h3>附近急救设施</h3>
+                    <div id="nearbyList">
+                        <div class="nearby-item">
+                            <span class="facility-icon">🏥</span>
+                            <div class="facility-info">
+                                <span class="facility-name">北京市急救中心</span>
+                                <span class="facility-distance">距离 1.2 公里</span>
+                            </div>
+                            <button class="navigate-btn">导航</button>
+                        </div>
+                        <div class="nearby-item">
+                            <span class="facility-icon">🏥</span>
+                            <div class="facility-info">
+                                <span class="facility-name">协和医院急诊科</span>
+                                <span class="facility-distance">距离 2.5 公里</span>
+                            </div>
+                            <button class="navigate-btn">导航</button>
+                        </div>
+                        <div class="nearby-item">
+                            <span class="facility-icon">🏪</span>
+                            <div class="facility-info">
+                                <span class="facility-name">社区卫生服务中心</span>
+                                <span class="facility-distance">距离 500 米</span>
+                            </div>
+                            <button class="navigate-btn">导航</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2 class="section-title">平台特色</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>急救知识学习</h3>
+                <p>系统的急救知识课程，涵盖日常急救方法、心脏病发作应对等重要内容，帮助您掌握关键的急救技能。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>知识交流社区</h3>
+                <p>与其他用户分享急救经验，讨论急救案例，共同学习进步，构建互助的急救知识交流平台。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>紧急求助通道</h3>
+                <p>一键紧急呼叫功能，在危急时刻快速联系急救中心，为生命争取宝贵时间。</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="learning" class="learning-section">
+        <div class="learning-container">
+            <h2 class="section-title">学习平台</h2>
+            <div class="learning-grid">
+                <div class="course-card" onclick="openModal('firstAid')">
+                    <span class="category">基础急救</span>
+                    <h3>急救的日常方法</h3>
+                    <p>学习日常生活中常见的急救技巧，包括伤口处理、烧伤处理、溺水急救等实用知识。</p>
+                </div>
+                <div class="course-card" onclick="openModal('heartAttack')">
+                    <span class="category">急症处理</span>
+                    <h3>心脏病发作的特征</h3>
+                    <p>了解心脏病发作的典型症状和紧急应对措施，掌握关键时刻的自救和救人技能。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="community" class="community-section">
+        <div class="community-container">
+            <h2 class="section-title">知识交流</h2>
+            <div class="post-list">
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="avatar">张</div>
+                        <div class="post-info">
+                            <span class="post-author">张三医生</span>
+                            <span class="post-time">2024-01-15 10:30</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <strong>急救小知识：正确的心肺复苏步骤</strong><br><br>
+                        心肺复苏（CPR）是一项非常重要的急救技能，正确的操作步骤可以挽救生命。操作要点：1. 检查意识和呼吸；2. 拨打急救电话；3. 开始胸外按压；4. 进行人工呼吸；5. 持续直到专业人员到达。
+                    </div>
+                    <div class="post-tags">
+                        <span class="post-tag">#心肺复苏</span>
+                        <span class="post-tag">#急救技能</span>
+                    </div>
+                </div>
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="avatar">李</div>
+                        <div class="post-info">
+                            <span class="post-author">李护士</span>
+                            <span class="post-time">2024-01-14 15:20</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <strong>如何识别心脏病发作的前兆？</strong><br><br>
+                        心脏病发作前可能会有一些预警信号，如：胸部不适、呼吸困难、头晕恶心、手臂或背部疼痛等。如果出现这些症状，应立即拨打急救电话，并让患者保持安静舒适的姿势。
+                    </div>
+                    <div class="post-tags">
+                        <span class="post-tag">#心脏病</span>
+                        <span class="post-tag">#预警信号</span>
+                    </div>
+                </div>
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="avatar">王</div>
+                        <div class="post-info">
+                            <span class="post-author">王老师</span>
+                            <span class="post-time">2024-01-13 09:45</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <strong>家庭急救包必备物品清单</strong><br><br>
+                        每个家庭都应该准备一个急救包，包含以下物品：创可贴、纱布、消毒药水、体温计、剪刀、镊子、急救手册等。定期检查和补充物品，确保急救包随时可用。
+                    </div>
+                    <div class="post-tags">
+                        <span class="post-tag">#急救包</span>
+                        <span class="post-tag">#家庭安全</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2024 救护系统 - 便民服务应急平台 | 守护生命，关爱健康</p>
+    </footer>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">急救知识</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firstAidContent = `
+            <h3>一、急救的日常方法</h3>
+            <p>急救是在紧急情况下为伤病者提供初步医疗救助的技能，掌握正确的急救方法可以在关键时刻挽救生命。</p>
+            
+            <h3>1. 伤口处理</h3>
+            <div class="media-slot">
+                <div class="media-placeholder">
+                    <span class="media-icon">🖼️</span>
+                    <span class="media-text">[ 图片位置：伤口处理示意图 ]</span>
+                </div>
+                <div class="media-placeholder video-slot">
+                    <span class="media-icon">▶️</span>
+                    <span class="media-text">[ 视频位置：伤口处理操作演示 ]</span>
+                </div>
+            </div>
+            <p><strong>操作步骤：</strong></p>
+            <ul>
+                <li><strong>清洁伤口：</strong>用生理盐水或清水冲洗伤口，去除污物</li>
+                <li><strong>消毒：</strong>用碘伏或酒精棉片消毒伤口周围皮肤</li>
+                <li><strong>止血：</strong>对于出血较多的伤口，用干净纱布按压止血</li>
+                <li><strong>包扎：</strong>用无菌纱布或创可贴覆盖包扎伤口</li>
+            </ul>
+            <p><strong>注意事项：</strong>如果伤口较深、出血不止或有异物，应立即就医。</p>
+
+            <h3>2. 烧伤处理</h3>
+            <div class="media-slot">
+                <div class="media-placeholder">
+                    <span class="media-icon">🖼️</span>
+                    <span class="media-text">[ 图片位置：烧伤等级区分图 ]</span>
+                </div>
+                <div class="media-placeholder video-slot">
+                    <span class="media-icon">▶️</span>
+                    <span class="media-text">[ 视频位置：烧伤急救操作演示 ]</span>
+                </div>
+            </div>
+            <p><strong>操作步骤：</strong></p>
+            <ul>
+                <li><strong>冷却：</strong>立即用流动的冷水冲洗烧伤部位15-30分钟</li>
+                <li><strong>脱除衣物：</strong>小心脱去烧伤部位的衣物或饰品</li>
+                <li><strong>覆盖：</strong>用干净的无菌纱布轻轻覆盖伤口</li>
+                <li><strong>就医：</strong>对于大面积烧伤或深度烧伤，立即拨打急救电话</li>
+            </ul>
+            <p><strong>注意事项：</strong>不要挑破水泡，不要用冰块直接冷敷，不要涂抹牙膏、酱油等物品。</p>
+
+            <h3>3. 溺水急救</h3>
+            <div class="media-slot">
+                <div class="media-placeholder">
+                    <span class="media-icon">🖼️</span>
+                    <span class="media-text">[ 图片位置：溺水救援顺序图 ]</span>
+                </div>
+                <div class="media-placeholder video-slot">
+                    <span class="media-icon">▶️</span>
+                    <span class="media-text">[ 视频位置：溺水救援与心肺复苏演示 ]</span>
+                </div>
+            </div>
+            <p><strong>操作步骤：</strong></p>
+            <ul>
+                <li><strong>呼救：</strong>立即拨打急救电话，并寻求周围人的帮助</li>
+                <li><strong>救上岸：</strong>在保证自身安全的前提下，将溺水者救上岸</li>
+                <li><strong>检查呼吸：</strong>观察溺水者是否有呼吸和脉搏</li>
+                <li><strong>心肺复苏：</strong>如果没有呼吸，立即进行心肺复苏</li>
+            </ul>
+            <p><strong>注意事项：</strong>不要盲目下水施救，确保自身安全第一。</p>
+
+            <h3>4. 中暑急救</h3>
+            <div class="media-slot">
+                <div class="media-placeholder">
+                    <span class="media-icon">🖼️</span>
+                    <span class="media-text">[ 图片位置：中暑症状示意图 ]</span>
+                </div>
+                <div class="media-placeholder video-slot">
+                    <span class="media-icon">▶️</span>
+                    <span class="media-text">[ 视频位置：中暑急救操作演示 ]</span>
+                </div>
+            </div>
+            <p><strong>操作步骤：</strong></p>
+            <ul>
+                <li><strong>转移：</strong>将患者转移到阴凉通风处</li>
+                <li><strong>降温：</strong>用湿毛巾擦拭身体，扇风降温</li>
+                <li><strong>补水：</strong>如果患者意识清醒，可饮用凉白开或淡盐水</li>
+                <li><strong>就医：</strong>对于严重中暑，立即拨打急救电话</li>
+            </ul>
+            <p><strong>注意事项：</strong>不要给意识不清的患者喂水，避免呛咳。</p>
+        `;
+
+        const heartAttackContent = `
+            <h3>二、心脏病发作的特征</h3>
+            <p>心脏病发作是一种严重的紧急情况，及时识别症状并采取正确的应对措施至关重要。</p>
+            
+            <h3>1. 心脏病发作的典型症状</h3>
+            <ul>
+                <li><strong>胸部不适：</strong>胸部有压迫感、紧绷感或疼痛感，通常位于胸骨后，可能持续数分钟以上</li>
+                <li><strong>放射性疼痛：</strong>疼痛可能放射到左臂、背部、颈部、下巴或肩部</li>
+                <li><strong>呼吸困难：</strong>感觉喘不过气，可能伴有胸闷</li>
+                <li><strong>头晕或眩晕：</strong>感觉头晕目眩，甚至可能晕倒</li>
+                <li><strong>恶心呕吐：</strong>感到恶心，可能出现呕吐</li>
+                <li><strong>出冷汗：</strong>身体突然出大量冷汗</li>
+                <li><strong>疲劳乏力：</strong>感到极度虚弱和疲劳</li>
+                <li><strong>焦虑不安：</strong>感到莫名的焦虑或恐惧感</li>
+            </ul>
+
+            <h3>2. 女性和老年人的特殊症状</h3>
+            <p>女性、老年人和糖尿病患者可能表现出不典型的症状：</p>
+            <ul>
+                <li>可能没有胸痛，而是表现为背部或下颌疼痛</li>
+                <li>可能仅有呼吸困难或极度疲劳</li>
+                <li>可能出现消化不良或腹部不适</li>
+            </ul>
+
+            <h3>3. 紧急应对措施</h3>
+            <p><strong>如果怀疑心脏病发作，请立即采取以下措施：</strong></p>
+            <ul>
+                <li><strong>拨打急救电话：</strong>立即拨打120，告知接线员发生了什么</li>
+                <li><strong>保持安静：</strong>让患者保持舒适的姿势，最好是半卧位</li>
+                <li><strong>松开衣物：</strong>松开领口、腰带等紧身衣物</li>
+                <li><strong>给予硝酸甘油：</strong>如果患者有随身携带硝酸甘油，可让其舌下含服</li>
+                <li><strong>准备阿司匹林：</strong>在医生指导下，可让患者咀嚼服用阿司匹林</li>
+                <li><strong>心肺复苏：</strong>如果患者失去意识且没有呼吸，立即进行心肺复苏</li>
+            </ul>
+
+            <h3>4. 注意事项</h3>
+            <ul>
+                <li>不要自行驾车送医，等待救护车</li>
+                <li>不要给意识不清的患者喂食或喂水</li>
+                <li>不要让患者走动或情绪激动</li>
+                <li>记录症状开始时间，告知急救人员</li>
+            </ul>
+
+            <h3>5. 预防心脏病发作</h3>
+            <ul>
+                <li>保持健康的饮食习惯，减少高脂肪、高胆固醇食物</li>
+                <li>定期进行适度的体育锻炼</li>
+                <li>控制血压、血糖和胆固醇水平</li>
+                <li>戒烟限酒</li>
+                <li>定期进行体检，了解自己的身体状况</li>
+            </ul>
+        `;
+
+        function openModal(type) {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            
+            if (type === 'firstAid') {
+                title.textContent = '急救的日常方法';
+                body.innerHTML = firstAidContent;
+            } else if (type === 'heartAttack') {
+                title.textContent = '心脏病发作的特征';
+                body.innerHTML = heartAttackContent;
+            }
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('modal');
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        function getCurrentLocation() {
+            const mapContainer = document.getElementById('mapContainer');
+            const mapContent = mapContainer.querySelector('.map-content');
+            
+            if (navigator.geolocation) {
+                mapContent.innerHTML = `
+                    <div class="map-icon">📍</div>
+                    <div class="map-text">正在获取位置...</div>
+                `;
+                
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const latitude = position.coords.latitude;
+                        const longitude = position.coords.longitude;
+                        
+                        mapContent.innerHTML = `
+                            <div class="map-icon">✅</div>
+                            <div class="map-text">位置获取成功</div>
+                            <div class="map-coords">
+                                <span>📍 纬度: ${latitude.toFixed(4)}</span>
+                                <span>📍 经度: ${longitude.toFixed(4)}</span>
+                            </div>
+                        `;
+                        
+                        updateNearbyFacilities(latitude, longitude);
+                    },
+                    function(error) {
+                        mapContent.innerHTML = `
+                            <div class="map-icon">❌</div>
+                            <div class="map-text">获取位置失败</div>
+                            <div class="map-error">错误: ${getErrorMsg(error.code)}</div>
+                            <button class="location-btn" onclick="getCurrentLocation()">重试</button>
+                        `;
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                mapContent.innerHTML = `
+                    <div class="map-icon">⚠️</div>
+                    <div class="map-text">您的浏览器不支持定位功能</div>
+                `;
+            }
+        }
+
+        function getErrorMsg(code) {
+            switch(code) {
+                case 1: return '用户拒绝了位置访问';
+                case 2: return '无法获取位置信息';
+                case 3: return '获取位置超时';
+                default: return '未知错误';
+            }
+        }
+
+        function updateNearbyFacilities(lat, lng) {
+            const nearbyList = document.getElementById('nearbyList');
+            const mockFacilities = [
+                { name: '附近急救中心', distance: '800米', type: 'hospital' },
+                { name: '社区卫生服务站', distance: '500米', type: 'clinic' },
+                { name: '市中心医院', distance: '1.5公里', type: 'hospital' },
+            ];
+            
+            nearbyList.innerHTML = mockFacilities.map(facility => `
+                <div class="nearby-item">
+                    <span class="facility-icon">${facility.type === 'hospital' ? '🏥' : '🏪'}</span>
+                    <div class="facility-info">
+                        <span class="facility-name">${facility.name}</span>
+                        <span class="facility-distance">距离 ${facility.distance}</span>
+                    </div>
+                    <button class="navigate-btn" onclick="navigateTo('${facility.name}')">导航</button>
+                </div>
+            `).join('');
+        }
+
+        function navigateTo(facilityName) {
+            alert(`正在为您导航到: ${facilityName}\n\n功能开发中，即将跳转到地图应用`);
+        }
+    </script>
+</body>
+</html>
